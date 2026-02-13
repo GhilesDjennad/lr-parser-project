@@ -78,56 +78,188 @@ lr-parser-project/
 
 ---
 
-## 📂 Description des dossiers
+## 📂 Description des dossiers et fichiers
 
-### 🔹 config/
-Contient les exemples de grammaires utilisées pour tester les parsers.
+### 🔹 `config/`
+Contient les **grammaires de test** utilisées pour valider les différents parsers.
 
-### 🔹 core/
-Contient les structures principales :
-- `grammar.py` : représentation d’une grammaire
-- `utils.py` : fonctions utilitaires (affichage, debug)
+- `grammar_examples.py`  
+  👉 Définit plusieurs grammaires (axiome, règles, mot à parser) pour tester les implémentations.
 
-### 🔹 first_follow/
-Implémentation des fonctions :
-- FIRST
-- FOLLOW
+---
 
-Utilisé dans SLR et CLR.
+### 🔹 `core/`
+Contient les **structures de base indépendantes des algorithmes LR**.
 
-### 🔹 parsers/
-Contient toutes les implémentations des parsers.
+- `grammar.py`  
+  👉 Représentation d’une grammaire : axiome, non-terminaux, terminaux, règles.  
+  👉 Peut inclure des fonctions utiles (affichage, validation…).
 
-#### 📁 common/
-Code partagé entre tous les parsers :
-- structure des items
-- états
-- fonctions closure et goto
-- construction d’automate
+- `utils.py`  
+  👉 Fonctions utilitaires :
+  - affichage des règles
+  - debug
+  - suppression des doublons
+  - helpers généraux
 
-#### 📁 lr0/
-Implémentation du parsing LR(0) :
-- items
-- closure
-- goto
-- automate
-- table
-- parser
+---
 
-#### 📁 slr/
-Extension de LR(0) utilisant FOLLOW pour améliorer la table.
+### 🔹 `first_follow/`
+Implémente les fonctions fondamentales utilisées dans certains parsers.
 
-#### 📁 clr/
-Implémentation LR(1) avec lookahead.
+- `first.py`  
+  👉 Calcul des ensembles **FIRST** :
 
-#### 📁 lalr/
-Optimisation de CLR en fusionnant les états.
+- `follow.py`  
+  👉 Calcul des ensembles **FOLLOW** :
 
-### 🔹 tests/
-Tests unitaires pour chaque type de parser.
 
-### 🔹 docs/
-Notes et explications du projet.
+---
+
+### 🔹 `parsers/`
+Contient toutes les implémentations des algorithmes de parsing.
+
+---
+
+## 📁 `parsers/common/`
+
+Code **partagé entre tous les parsers** pour éviter la duplication.
+
+- `item_base.py`  
+  👉 Définition d’un item LR générique  
+  Exemple : `A → α • β`
+
+- `state_base.py`  
+  👉 Représentation d’un état = ensemble d’items  
+  👉 gestion des comparaisons d’états
+
+- `closure_base.py`  
+  👉 Logique générique de la fonction **closure**  
+  👉 peut être adaptée pour LR(0) et LR(1)
+
+- `goto_base.py`  
+  👉 Implémentation de la fonction **GOTO**  
+  👉 transition entre états
+
+- `automaton_base.py`  
+  👉 Structure de l’automate :
+  - liste des états
+  - transitions
+  - état initial
+
+---
+
+## 📁 `parsers/lr0/`
+
+Implémentation complète du parsing **LR(0)** (base du projet).
+
+- `items.py`  
+  👉 Gestion des items LR(0)
+
+- `closure.py`  
+  👉 Implémentation spécifique de **closure LR(0)**
+
+- `goto.py`  
+  👉 Implémentation de **GOTO LR(0)**
+
+- `automaton.py`  
+  👉 Construction de l’automate LR(0)
+
+- `table.py`  
+  👉 Construction de la table :
+  - ACTION
+  - GOTO
+
+- `parser.py`  
+  👉 Simulation du parsing LR(0) :
+  - pile
+  - shift / reduce
+  - accept / erreur
+
+---
+
+## 📁 `parsers/slr/`
+
+Extension de LR(0) utilisant les ensembles **FOLLOW**.
+
+- `table.py`  
+  👉 Construction de la table SLR :
+  - résout certains conflits LR(0)
+  - utilise FOLLOW
+
+- `parser.py`  
+  👉 Parsing SLR basé sur la table
+
+---
+
+## 📁 `parsers/clr/` (LR(1))
+
+Implémentation du parsing **LR(1)** avec lookahead.
+
+- `items.py`  
+  👉 Items LR(1) :  
+  `A → α • β , a`
+
+- `closure.py`  
+  👉 Closure avec propagation des lookahead
+
+- `goto.py`  
+  👉 GOTO avec lookahead
+
+- `automaton.py`  
+  👉 Automate LR(1)
+
+- `table.py`  
+  👉 Table LR(1)
+
+- `parser.py`  
+  👉 Parsing LR(1)
+
+---
+
+## 📁 `parsers/lalr/`
+
+Optimisation de LR(1) (réduction du nombre d’états).
+
+- `merge_states.py`  
+  👉 Fusion des états ayant le même noyau LR(0)
+
+- `table.py`  
+  👉 Construction de la table LALR
+
+- `parser.py`  
+  👉 Parsing LALR
+
+---
+
+### 🔹 `tests/`
+
+Contient les **tests unitaires** pour chaque parser.
+
+- `test_lr0.py`  
+  👉 Test du parsing LR(0)
+
+- `test_slr.py`  
+  👉 Test du parsing SLR
+
+- `test_clr.py`  
+  👉 Test du parsing LR(1)
+
+- `test_lalr.py`  
+  👉 Test du parsing LALR
+
+---
+
+### 🔹 `docs/`
+
+Documentation interne du projet.
+
+- `notes.md`  
+  👉 Notes personnelles :
+  - explications théoriques
+  - exemples
+  - schémas
+  - debugging
 
 ---
 
