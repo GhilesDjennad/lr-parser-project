@@ -1,6 +1,4 @@
-# ===============================
-# EXEMPLE 1 (simple)
-# ===============================
+# Ce module contient des exemples de grammaires utilisées pour les tests
 
 grammar1 = {
     "axiom": "S",
@@ -14,11 +12,6 @@ grammar1 = {
     "word": ["a"]
 }
 
-
-# ===============================
-# EXEMPLE 2 (plus complexe)
-# ===============================
-
 grammar2 = {
     "axiom": "E",
     "nterm": ["E", "T", "F"],
@@ -26,10 +19,9 @@ grammar2 = {
     "rules": [
         {"left": "E", "right": ["E", "+", "T"]},
         {"left": "E", "right": ["T"]},
-        {"left": "T", "right": ["T", "*", "F"]},
         {"left": "T", "right": ["F"]},
         {"left": "F", "right": ["(", "E", ")"]},
-        {"left": "F", "right": ["a"]}
+        {"left": "F", "right": ["id"]}
     ],
-    "word": ["a", "+", "a"]
+    "word": ["id", "+", "id"]
 }

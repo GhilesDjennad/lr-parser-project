@@ -40,11 +40,4 @@ class Item:
     def __hash__(self):
         return hash((self.left, tuple(self.right), self.dot))
 
-# Exemple d'utilisation
-i = Item("E", ["E", "+", "T"], 3)
-print(i)                 # E -> E • + T
-print(i.next_symbol())   # +
-print(i.advance())       # E -> E + • T
-print(i.is_complete())   # False
-
         
