@@ -22,51 +22,8 @@ from collections import deque
 from parsers.clr.items import LR1Item
 from parsers.clr.closure import closure_lr1
 from parsers.clr.goto import goto_lr1
+from parsers.common.helpers import augment_grammar, compute_terminals, find_state_index
 from first_follow.first import compute_first
-
-
-# ------------------------------------------------------------
-# Helpers
-# ------------------------------------------------------------
-
-def compute_terminals(rules, nterm, empty):
-    """
-    Extrait les terminaux depuis les règles.
-    """
-    term = set()
-    nterm_set = set(nterm)
-    for r in rules:
-        for sym in r["right"]:
-            if sym != empty and sym not in nterm_set:
-                term.add(sym)
-    return term
-
-
-def augment_grammar(axiom, nterm, rules):
-    """
-    Ajoute la règle augmentée :
-        S' -> S
-    """
-    start_prime = axiom + "'"
-    aug_rules = [{"left": start_prime, "right": [axiom]}] + list(rules)
-    aug_nterm = set(nterm)
-    aug_nterm.add(start_prime)
-    return start_prime, aug_nterm, aug_rules
-
-
-def find_state_index(states, new_state):
-    """
-    Retourne l'index de new_state dans states si présent, sinon -1.
-    """
-    for i, st in enumerate(states):
-        if st == new_state:
-            return i
-    return -1
-
-
-# ------------------------------------------------------------
-# Construction CLR
-# ------------------------------------------------------------
 
 def build_clr_automaton(axiom, nterm, rules, empty):
     """

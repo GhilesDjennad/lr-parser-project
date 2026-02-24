@@ -10,64 +10,9 @@ Il sert de base pour construire la table LR(0)
 """
 from collections import deque
 from parsers.common.item_base import Item
+from parsers.common.helpers import augment_grammar, compute_terminals, find_state_index
 from parsers.lr0.closure import closure
 from parsers.lr0.goto import goto
-
-# Extraire les terminaux depuis les règles de production.
-def compute_terminals(rules, nterm, empty):
-    term = set()
-    nterm_set = set(nterm)
-
-    # Parcourir toutes les règles
-    for rule in rules:
-        for symbol in rule["right"]:
-
-            # Si ce n'est pas un non-terminal et pas ε
-            if symbol != empty and symbol not in nterm_set:
-                term.add(symbol)
-
-    return term
-
-# ============================================================
-# GRAMMAIRE AUGMENTÉE
-# ============================================================
-def augment_grammar(axiom, nterm, rules):
-    """
-    Ajoute une règle de départ :
-        S' → S
-    Cela permet de détecter l'acceptation du mot.
-    """
-
-    start_prime = axiom + "'"
-
-    # Ajouter la nouvelle règle au début
-    augmented_rules = [{"left": start_prime, "right": [axiom]}] + list(rules)
-
-    # Ajouter le nouveau symbole aux non-terminaux
-    augmented_nterm = set(nterm)
-    augmented_nterm.add(start_prime)
-
-    return start_prime, augmented_nterm, augmented_rules
-
-# ============================================================
-# RECHERCHE D'ÉTAT EXISTANT
-# ============================================================
-def find_state_index(states, new_state):
-    """
-    Vérifie si un état existe déjà.
-
-    Retourne :
-    - index de l'état si trouvé
-    - -1 sinon
-
-    Deux états sont égaux si leurs ensembles d'items sont égaux.
-    """
-
-    for i, state in enumerate(states):
-        if state == new_state:
-            return i
-
-    return -1
 
 # ============================================================
 # CONSTRUCTION DE L’AUTOMATE LR(0)
