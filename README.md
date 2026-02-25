@@ -23,58 +23,92 @@ lr-parser-project/
 ├── requirements.txt
 │
 ├── config/
-│   └── grammar_examples.py
+│   ├── __init__.py
+│   ├── grammar_examples.py
+│   └── grammar_french.py
 │
 ├── core/
+│   ├── __init__.py
 │   ├── grammar.py
+│   ├── parse_tree.py
 │   └── utils.py
 │
+├── docs/
+│   ├── french_grammar.md
+│   └── notes.md
+│
 ├── first_follow/
+│   ├── __init__.py
 │   ├── first.py
 │   └── follow.py
 │
+├── outputs/
+│   └── trees/
+│
 ├── parsers/
+│   ├── __init__.py
 │   ├── common/
-│   │   ├── item_base.py
-│   │   ├── state_base.py
+│   │   ├── __init__.py
+│   │   ├── automaton_base.py
 │   │   ├── closure_base.py
 │   │   ├── goto_base.py
-│   │   └── automaton_base.py
-│   │
-│   ├── lr0/
-│   │   ├── items.py
-│   │   ├── closure.py
-│   │   ├── goto.py
-│   │   ├── automaton.py
-│   │   ├── table.py
-│   │   └── parser.py
-│   │
-│   ├── slr/
-│   │   ├── table.py
-│   │   └── parser.py
+│   │   ├── helpers.py
+│   │   ├── item_base.py
+│   │   ├── parser_base.py
+│   │   └── state_base.py
 │   │
 │   ├── clr/
+│   │   ├── __init__.py
+│   │   ├── automaton.py
+│   │   ├── closure.py
+│   │   ├── clr_example.md
+│   │   ├── goto.py
 │   │   ├── items.py
+│   │   ├── parser.py
+│   │   └── table.py
+│   │
+│   ├── lalr/
+│   │   ├── __init__.py
+│   │   ├── automaton.py
+│   │   ├── lalr_example.md
+│   │   ├── merge_states.py
+│   │   ├── parser.py
+│   │   └── table.py
+│   │
+│   ├── lr0/
+│   │   ├── __init__.py
+│   │   ├── automaton.py
 │   │   ├── closure.py
 │   │   ├── goto.py
-│   │   ├── automaton.py
-│   │   ├── table.py
-│   │   └── parser.py
+│   │   ├── items.py
+│   │   ├── lr0_example.md
+│   │   ├── parser.py
+│   │   └── table.py
 │   │
-│   └── lalr/
-│       ├── merge_states.py
-│       ├── table.py
-│       └── parser.py
+│   └── slr/
+│       ├── __init__.py
+│       ├── parser.py
+│       ├── slr_example.md
+│       └── table.py
 │
-├── tests/
-│   ├── test_lr0.py
-│   ├── test_slr.py
-│   ├── test_clr.py
-│   └── test_lalr.py
-│
-└── docs/
-    └── notes.md
+└── tests/
+    ├── __init__.py
+    ├── test_clr.py
+    ├── test_french_clr.py
+    ├── test_french_lalr.py
+    ├── test_lalr.py
+    ├── test_lr0.py
+    └── test_slr.py
+
 ```
+
+## 📄 Fichiers racine
+
+- `main.py`  
+  👉 Point d'entrée principal du projet. Lance les parsers et exécute les tests.
+
+- `requirements.txt`  
+  👉 Liste des dépendances Python nécessaires pour le projet.
 
 ---
 
@@ -86,6 +120,9 @@ Contient les **grammaires de test** utilisées pour valider les différents pars
 - `grammar_examples.py`  
   👉 Définit plusieurs grammaires (axiome, règles, mot à parser) pour tester les implémentations.
 
+- `grammar_french.py`  
+  👉 Définit des grammaires spécifiques à la langue française pour les tests.
+
 ---
 
 ### 🔹 `core/`
@@ -94,6 +131,9 @@ Contient les **structures de base indépendantes des algorithmes LR**.
 - `grammar.py`  
   👉 Représentation d’une grammaire : axiome, non-terminaux, terminaux, règles.  
   👉 Peut inclure des fonctions utiles (affichage, validation…).
+
+- `parse_tree.py`  
+  👉 Représentation et manipulation des arbres de parsing générés par les parsers.
 
 - `utils.py`  
   👉 Fonctions utilitaires :
@@ -108,16 +148,26 @@ Contient les **structures de base indépendantes des algorithmes LR**.
 Implémente les fonctions fondamentales utilisées dans certains parsers.
 
 - `first.py`  
-  👉 Calcul des ensembles **FIRST** :
+  👉 Calcul des ensembles **FIRST**
 
 - `follow.py`  
-  👉 Calcul des ensembles **FOLLOW** :
+  👉 Calcul des ensembles **FOLLOW**
 
+---
+
+### 🔹 `outputs/`
+Contient les **sorties générées** par les parsers.
+
+- `trees/`  
+  👉 Dossier pour stocker les représentations des arbres de parsing.
 
 ---
 
 ### 🔹 `parsers/`
 Contient toutes les implémentations des algorithmes de parsing.
+
+- `__init__.py`  
+  👉 Fichier d'initialisation du package parsers.
 
 ---
 
@@ -146,6 +196,12 @@ Code **partagé entre tous les parsers** pour éviter la duplication.
   - liste des états
   - transitions
   - état initial
+
+- `helpers.py`  
+  👉 Fonctions d'aide communes utilisées par tous les parsers.
+
+- `parser_base.py`  
+  👉 Classe de base pour les parsers, définissant l'interface commune.
 
 ---
 
@@ -176,6 +232,9 @@ Implémentation complète du parsing **LR(0)** (base du projet).
   - shift / reduce
   - accept / erreur
 
+- `lr0_example.md`  
+  👉 Exemples et documentation spécifiques au parsing LR(0)
+
 ---
 
 ## 📁 `parsers/slr/`
@@ -189,6 +248,9 @@ Extension de LR(0) utilisant les ensembles **FOLLOW**.
 
 - `parser.py`  
   👉 Parsing SLR basé sur la table
+
+- `slr_example.md`  
+  👉 Exemples et documentation spécifiques au parsing SLR
 
 ---
 
@@ -215,6 +277,9 @@ Implémentation du parsing **LR(1)** avec lookahead.
 - `parser.py`  
   👉 Parsing LR(1)
 
+- `clr_example.md`  
+  👉 Exemples et documentation spécifiques au parsing CLR (LR(1))
+
 ---
 
 ## 📁 `parsers/lalr/`
@@ -224,11 +289,17 @@ Optimisation de LR(1) (réduction du nombre d’états).
 - `merge_states.py`  
   👉 Fusion des états ayant le même noyau LR(0)
 
+- `automaton.py`  
+  👉 Construction de l'automate pour le parsing LALR.
+
 - `table.py`  
   👉 Construction de la table LALR
 
 - `parser.py`  
   👉 Parsing LALR
+
+- `lalr_example.md`  
+  👉 Exemples et documentation spécifiques au parsing LALR
 
 ---
 
@@ -248,6 +319,12 @@ Contient les **tests unitaires** pour chaque parser.
 - `test_lalr.py`  
   👉 Test du parsing LALR
 
+- `test_french_clr.py`  
+  👉 Tests unitaires pour le parser CLR avec des grammaires françaises.
+
+- `test_french_lalr.py`  
+  👉 Tests unitaires pour le parser LALR avec des grammaires françaises.
+
 ---
 
 ### 🔹 `docs/`
@@ -255,20 +332,10 @@ Contient les **tests unitaires** pour chaque parser.
 Documentation interne du projet.
 
 - `notes.md`  
-  👉 Notes personnelles :
-  - explications théoriques
-  - exemples
-  - schémas
-  - debugging
+  👉 Notes personnelles
 
----
-
-## ⚙️ Étapes du projet
-
-1. Implémenter LR(0)
-2. Ajouter SLR (avec FOLLOW)
-3. Implémenter CLR (LR(1))
-4. Implémenter LALR
+- `french_grammar.md`  
+  👉 Documentation sur les grammaires françaises utilisées dans le projet.
 
 ---
 

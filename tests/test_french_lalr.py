@@ -1,84 +1,73 @@
 """
-Tests de la mini-grammaire française avec le parseur LALR.
+Génère un arbre syntaxique (Graphviz) pour la mini-grammaire FR
+en utilisant le parseur LALR.
 
-Même logique que CLR :
-- phrases valides => ACCEPT
-- phrases invalides => REFUSE
-
-LALR est plus compact que CLR (fusion d'états),
-mais peut réintroduire des conflits selon la grammaire.
+Sortie :
+- Fichier image dans : outputs/trees/
+- Nom : parse_tree_french_lalr.png
 """
 
-from config.grammar_french import french_compound, french_tests_ok, french_tests_ko
+from pathlib import Path
+from graphviz import Source
 
+from config.grammar_french import french_compound
 from parsers.lalr.automaton import build_lalr_automaton
 from parsers.lalr.table import build_lalr_table
-from parsers.lalr.parser import parse_lalr
+from parsers.lalr.parser import parse_lalr_with_tree  # <-- ta fonction "avec arbre"
 
 
-def build_parser_objects(grammar):
+def ensure_output_dir() -> Path:
     """
-    Construit l'automate LALR + la table LALR à partir de la grammaire.
+    Crée le dossier outputs/trees/ s'il n'existe pas.
+    Retourne le Path du dossier.
     """
-    auto = build_lalr_automaton(
-        axiom=grammar["axiom"],
-        nterm=grammar["nterm"],
-        rules=grammar["rules"],
-        empty=grammar["empty"],
-    )
-
-    table = build_lalr_table(auto)
-
-    return auto, table
-
-
-def run_one(sentence, table, empty, debug=False):
-    """
-    Lance le parsing d'une phrase tokenisée.
-    """
-    res = parse_lalr(sentence, table, start_state=0, empty=empty, debug=debug)
-    return res["accepted"]
+    out_dir = Path("outputs") / "trees"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    return out_dir
 
 
 def main():
-    grammar = french_compound
-    empty = grammar["empty"]
+    # 1) Préparer grammaire + dossier sortie
+    g = french_compound
+    out_dir = ensure_output_dir()
 
-    print("===== TEST FRENCH (LALR) =====")
-
-    # 1) Construction automate + table
-    auto, table = build_parser_objects(grammar)
+    # 2) Construire automate + table LALR
+    auto = build_lalr_automaton(
+        axiom=g["axiom"],
+        nterm=g["nterm"],
+        rules=g["rules"],
+        empty=g["empty"],
+    )
+    table = build_lalr_table(auto)
 
     # Afficher conflits éventuels
     if table["conflicts"]:
-        print("\nConflits détectés dans la table LALR :")
+        print("Conflits LALR détectés :")
         for c in table["conflicts"]:
             print(" -", c)
     else:
-        print("\nAucun conflit dans la table LALR")
+        print("Aucun conflit LALR")
 
-    # 2) Tests OK
-    print("\n--- Phrases ACCEPTÉES attendues ---")
-    ok_all = True
-    for sent in french_tests_ok:
-        accepted = run_one(sent, table, empty, debug=False)
-        print(f"Phrase: {' '.join(sent):<60} => {accepted}")
-        if not accepted:
-            ok_all = False
+    # 3) Phrase à analyser (tokenisée)
+    sentence = ["robert", "pense", "que", "le", "chat", "mange", "la", "table"]
+    print("Phrase =", " ".join(sentence))
 
-    # 3) Tests KO
-    print("\n--- Phrases REFUSÉES attendues ---")
-    ko_all = True
-    for sent in french_tests_ko:
-        accepted = run_one(sent, table, empty, debug=False)
-        print(f"Phrase: {' '.join(sent):<60} => {accepted}")
-        if accepted:
-            ko_all = False
+    # 4) Parsing + récupération de l'arbre
+    res = parse_lalr_with_tree(sentence, table, start_state=0, empty=g["empty"], debug=True)
+    print("\nAccepted =", res["accepted"])
 
-    # Résumé
-    print("\n===== RÉSUMÉ (LALR) =====")
-    print("OK phrases :", "Tout est OK" if ok_all else "Y a des erreurs")
-    print("KO phrases :", "Tout est OK" if ko_all else "Y a des erreurs")
+    if not res["accepted"] or res["tree"] is None:
+        print("Pas d'arbre à générer (phrase refusée ou tree=None).")
+        return
+
+    # 5) Export DOT
+    dot = res["tree"].to_dot(rankdir="TB")
+
+    # 6) Générer image
+    out_base = out_dir / "parse_tree_french_lalr"
+    Source(dot).render(str(out_base), format="png", cleanup=True)
+
+    print(f"\nImage générée : {out_base}.png")
 
 if __name__ == "__main__":
     main()

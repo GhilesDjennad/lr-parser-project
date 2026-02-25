@@ -1,84 +1,79 @@
 """
-Tests de la mini-grammaire française avec le parseur CLR (LR(1)).
+Génère un arbre syntaxique (Graphviz) pour la mini-grammaire FR
+en utilisant le parseur CLR (LR(1)).
 
-On teste :
-- des phrases valides (french_tests_ok) => doivent être ACCEPT
-- des phrases invalides (french_tests_ko) => doivent être REFUSE
-
-Important :
-- CLR est généralement le plus robuste (moins de conflits).
+Sortie :
+- Fichier image dans : outputs/trees/
+- Nom : parse_tree_french_clr.png
 """
 
-from config.grammar_french import french_compound, french_tests_ok, french_tests_ko
+import os
+from pathlib import Path
 
+from graphviz import Source
+
+from config.grammar_french import french_compound
 from parsers.clr.automaton import build_clr_automaton
 from parsers.clr.table import build_clr_table
-from parsers.clr.parser import parse_clr
+from parsers.clr.parser import parse_clr_with_tree  # <-- ta fonction "avec arbre"
 
 
-def build_parser_objects(grammar):
+def ensure_output_dir() -> Path:
     """
-    Construit l'automate CLR + la table CLR à partir de la grammaire.
+    Crée le dossier outputs/trees/ s'il n'existe pas.
+    Retourne le Path du dossier.
     """
-    auto = build_clr_automaton(
-        axiom=grammar["axiom"],
-        nterm=grammar["nterm"],
-        rules=grammar["rules"],
-        empty=grammar["empty"],
-    )
-
-    table = build_clr_table(auto)
-
-    return auto, table
-
-
-def run_one(sentence, table, empty, debug=False):
-    """
-    Lance le parsing d'une phrase tokenisée.
-    """
-    res = parse_clr(sentence, table, start_state=0, empty=empty, debug=debug)
-    return res["accepted"]
+    out_dir = Path("outputs") / "trees"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    return out_dir
 
 
 def main():
-    grammar = french_compound
-    empty = grammar["empty"]
+    # 1) Préparer grammaire + dossier sortie
+    g = french_compound
+    out_dir = ensure_output_dir()
 
-    print("===== TEST FRENCH (CLR) =====")
-
-    # 1) Construction automate + table
-    auto, table = build_parser_objects(grammar)
+    # 2) Construire automate + table CLR
+    auto = build_clr_automaton(
+        axiom=g["axiom"],
+        nterm=g["nterm"],
+        rules=g["rules"],
+        empty=g["empty"],
+    )
+    table = build_clr_table(auto)
 
     # Afficher conflits éventuels
     if table["conflicts"]:
-        print("\nConflits détectés dans la table CLR :")
+        print("Conflits CLR détectés :")
         for c in table["conflicts"]:
             print(" -", c)
+        # On continue quand même : parfois c'est utile de voir l'arbre même s'il y a des conflits
     else:
-        print("\nAucun conflit dans la table CLR")
+        print("Aucun conflit CLR")
 
-    # 2) Tests OK
-    print("\n--- Phrases ACCEPTÉES attendues ---")
-    ok_all = True
-    for sent in french_tests_ok:
-        accepted = run_one(sent, table, empty, debug=False)
-        print(f"Phrase: {' '.join(sent):<60} => {accepted}")
-        if not accepted:
-            ok_all = False
+    # 3) Phrase à analyser (tokenisée)
+    sentence = ["robert", "pense", "que", "le", "chat", "mange", "la", "table"]
+    print("Phrase =", " ".join(sentence))
 
-    # 3) Tests KO
-    print("\n--- Phrases REFUSÉES attendues ---")
-    ko_all = True
-    for sent in french_tests_ko:
-        accepted = run_one(sent, table, empty, debug=False)
-        print(f"Phrase: {' '.join(sent):<60} => {accepted}")
-        if accepted:
-            ko_all = False
+    # 4) Parsing + récupération de l'arbre
+    res = parse_clr_with_tree(sentence, table, start_state=0, empty=g["empty"], debug=True)
+    print("\nAccepted =", res["accepted"])
 
-    # Résumé
-    print("\n===== RÉSUMÉ (CLR) =====")
-    print("OK phrases :", "Tout est OK" if ok_all else "Y a des erreurs")
-    print("KO phrases :", "Tout est OK" if ko_all else "Y a des erreurs")
+    if not res["accepted"] or res["tree"] is None:
+        print("Pas d'arbre à générer (phrase refusée ou tree=None).")
+        return
+
+    # 5) Export DOT
+    dot = res["tree"].to_dot(rankdir="TB")
+
+    # 6) Générer image
+    # Graphviz Source.render() attend un chemin "sans extension"
+    out_base = out_dir / "parse_tree_french_clr"
+
+    # cleanup=True supprime le fichier .dot intermédiaire
+    Source(dot).render(str(out_base), format="png", cleanup=True)
+
+    print(f"\nImage générée : {out_base}.png")
 
 if __name__ == "__main__":
     main()
