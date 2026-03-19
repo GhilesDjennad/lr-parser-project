@@ -309,21 +309,27 @@ Contient les **tests unitaires** pour chaque parser.
 
 - `test_lr0.py`  
   👉 Test du parsing LR(0)
+  > python -m tests.test_lr0
 
 - `test_slr.py`  
   👉 Test du parsing SLR
+  > python -m tests.slr
 
 - `test_clr.py`  
   👉 Test du parsing LR(1)
+  > python -m tests.test_clr
 
 - `test_lalr.py`  
   👉 Test du parsing LALR
+  > python -m tests.test_lalr
 
 - `test_french_clr.py`  
   👉 Tests unitaires pour le parser CLR avec des grammaires françaises.
+  > python -m tests.test_french_clr
 
 - `test_french_lalr.py`  
   👉 Tests unitaires pour le parser LALR avec des grammaires françaises.
+  > python -m tests.test_french_lalr
 
 ---
 

@@ -100,3 +100,6 @@ def parse_clr_with_tree(word, table_result, start_state=0, empty="\u03b5", debug
 
         log(f"[ERREUR] Action inconnue : {act}")
         return {"accepted": False, "tree": None, "steps": steps}
+    
+# Alias pour compatibilité avec les tests
+parse_clr = parse_clr_with_tree

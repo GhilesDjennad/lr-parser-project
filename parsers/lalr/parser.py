@@ -141,3 +141,6 @@ def parse_lalr_with_tree(word, table_result, start_state=0, empty="\u03b5", debu
         # -----------------------
         log(f"[ERREUR] Action inconnue : {act}")
         return {"accepted": False, "tree": None, "steps": steps}
+    
+# Alias pour compatibilité avec les tests
+parse_lalr = parse_lalr_with_tree
