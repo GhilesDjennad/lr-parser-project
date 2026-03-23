@@ -1,11 +1,10 @@
-from config.grammar_examples import grammar2
+from config.grammar_examples import grammar_slr_ok_not_lr0, grammar_lalr_ok_not_slr
 from parsers.lr0.automaton import build_lr0_automaton
-from parsers.slr.table import build_slr_table
+from parsers.slr.table import build_slr_table, print_slr_table
 from parsers.slr.parser import parse_slr
 
-g = grammar2
+g = grammar_lalr_ok_not_slr
 
-# 1) Automate LR(0)
 auto = build_lr0_automaton(
     axiom=g["axiom"],
     nterm=g["nterm"],
@@ -13,9 +12,11 @@ auto = build_lr0_automaton(
     empty=g["empty"],
 )
 
-# 2) Table SLR
 table_res = build_slr_table(auto, axiom=g["axiom"], empty=g["empty"])
+print_slr_table(table_res)
 
-# 3) Parsing SLR
-result = parse_slr(g["word"], table_res, start_state=0, empty=g["empty"], debug=True)
-print("\nAccepted =", result["accepted"])
+if table_res["conflicts"]:
+    print("La grammaire n'est pas SLR : conflits détectés.")
+else:
+    result = parse_slr(g["word"], table_res, start_state=0, empty=g["empty"], debug=True)
+    print("\nAccepted =", result["accepted"])

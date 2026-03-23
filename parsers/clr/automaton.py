@@ -44,7 +44,7 @@ def build_clr_automaton(axiom, nterm, rules, empty):
     """
 
     # 1) Grammaire augmentée
-    start_prime, aug_nterm, aug_rules = augment_grammar(axiom, nterm, rules)
+    start_prime, aug_nterm, aug_rules = augment_grammar(axiom, nterm, rules, empty)
 
     # 2) Terminaux (sur règles augmentées) + tous symboles
     term = compute_terminals(aug_rules, aug_nterm, empty)

@@ -40,7 +40,7 @@ def build_lr0_automaton(axiom, nterm, rules, empty):
     # ========================================================
     # 1. GRAMMAIRE AUGMENTÉE
     # ========================================================
-    start_prime, aug_nterm, aug_rules = augment_grammar(axiom, nterm, rules)
+    start_prime, aug_nterm, aug_rules = augment_grammar(axiom, nterm, rules, empty)
 
     # ========================================================
     # 2. TERMINAUX + SYMBOLS

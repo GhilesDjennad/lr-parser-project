@@ -7,34 +7,38 @@ Ces fonctions sont utilisées par LR(0), SLR, CLR et LALR pour :
 - chercher des états existants
 """
 
-
-def augment_grammar(axiom, nterm, rules):
+def augment_grammar(axiom, nterm, rules, empty):
     """
     Augmente la grammaire en ajoutant une règle de départ :
         S' → S
-    
-    Cela permet de détecter l'acceptation du mot (quand on réduit par S' → S).
-    
-    Args:
-        axiom: symbole de départ (ex: "E", "S")
-        nterm: liste/set des non-terminaux
-        rules: liste de règles avec {"left": A, "right": [X, Y, ...]}
-    
-    Returns:
-        tuple (start_prime, aug_nterm, aug_rules)
-        - start_prime: nouveau symbole de départ avec apostrophe
-        - aug_nterm: set augmenté avec start_prime
-        - aug_rules: liste augmentée avec la nouvelle règle
+
+    Et normalise les productions vides :
+        A -> ε   devient   A -> []
     """
     start_prime = axiom + "'"
-    
-    # Ajouter la nouvelle règle au début
-    aug_rules = [{"left": start_prime, "right": [axiom]}] + list(rules)
-    
+
+    normalized_rules = []
+
+    for rule in rules:
+        right = rule["right"][:]
+
+        # Si la règle est une production vide écrite avec le symbole ε,
+        # on la transforme en liste vide pour l'analyse LR
+        if right == [empty]:
+            right = []
+
+        normalized_rules.append({
+            "left": rule["left"],
+            "right": right
+        })
+
+    # Ajouter la règle augmentée au début
+    aug_rules = [{"left": start_prime, "right": [axiom]}] + normalized_rules
+
     # Ajouter start_prime aux non-terminaux
     aug_nterm = set(nterm)
     aug_nterm.add(start_prime)
-    
+
     return start_prime, aug_nterm, aug_rules
 
 

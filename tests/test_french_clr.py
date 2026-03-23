@@ -12,7 +12,7 @@ from pathlib import Path
 
 from graphviz import Source
 
-from config.grammar_french import french_compound
+from config.grammar_french import french_compound2
 from parsers.clr.automaton import build_clr_automaton
 from parsers.clr.table import build_clr_table
 from parsers.clr.parser import parse_clr_with_tree  # <-- ta fonction "avec arbre"
@@ -30,7 +30,7 @@ def ensure_output_dir() -> Path:
 
 def main():
     # 1) Préparer grammaire + dossier sortie
-    g = french_compound
+    g = french_compound2
     out_dir = ensure_output_dir()
 
     # 2) Construire automate + table CLR

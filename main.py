@@ -8,8 +8,10 @@ def main():
         ("SLR",           "python -m tests.test_slr"),
         ("CLR / LR(1)",   "python -m tests.test_clr"),
         ("LALR",          "python -m tests.test_lalr"),
-        ("CLR Français",  "python -m tests.test_french_clr"),
-        ("LALR Français", "python -m tests.test_french_lalr"),
+        ("French CLR",  "python -m tests.test_french_clr"),
+        ("French LALR", "python -m tests.test_french_lalr"),
+        ("User french CLR",  "python -m tests.user_test_french_clr"),
+        ("User french LALR", "python -m tests.user_test_french_lalr")
     ]
 
     print("\n  Commandes disponibles pour lancer les tests :\n")
