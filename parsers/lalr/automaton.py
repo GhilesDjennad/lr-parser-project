@@ -9,8 +9,6 @@ Pourquoi ?
 - LALR est défini comme une "compression" de CLR
 - On garde la précision LR(1) sur les lookaheads,
   mais on réduit le nombre d'états (plus proche de SLR en taille)
-
-build_lalr_automaton(...) = merge_lalr_states(build_clr_automaton(...))
 """
 
 from parsers.clr.automaton import build_clr_automaton

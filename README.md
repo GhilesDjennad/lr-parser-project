@@ -1,350 +1,310 @@
-# LR Parser Project 
+# 🔍 LR Parser Project
+
+> Implémentation et comparaison de parseurs ascendants LR(0), SLR, CLR et LALR, avec analyse d'une mini-grammaire française et traduction en style maître Yoda.
 
 ---
 
-## 📌 Objectif du projet
-Ce projet a pour but d’implémenter différents algorithmes de parsing :
-- LR(0)
-- SLR
-- CLR (LR(1))
-- LALR
+## Table des matières
 
-L’objectif est de construire un parser capable d’analyser un mot selon une grammaire donnée.
+- [Objectif](#objectif)
+- [Fonctionnalités](#fonctionnalités)
+- [Structure du projet](#structure-du-projet)
+- [Description des modules](#description-des-modules)
+- [Mini-grammaire française](#mini-grammaire-française)
+- [Mode Yoda](#mode-yoda)
+- [Exécution](#exécution)
+- [Arbres syntaxiques](#arbres-syntaxiques)
+- [Auteur](#auteur)
 
 ---
 
-## 🧱 Structure du projet
+## Objectif
 
-```
+Ce projet implémente et compare quatre algorithmes de parsing ascendant :
+
+| Parseur | Description |
+|---------|-------------|
+| **LR(0)** | Parsing de base sans lookahead |
+| **SLR** | LR(0) étendu avec ensembles FOLLOW |
+| **CLR (LR(1))** | Items LR(1) avec lookahead explicite |
+| **LALR** | Fusion des états CLR de même noyau |
+
+Chaque parseur est capable de :
+- Analyser un mot ou une phrase selon une grammaire donnée
+- Détecter les conflits dans les tables d'analyse (shift/reduce, reduce/reduce)
+- Simuler les actions de parsing : **shift**, **reduce**, **accept**, **erreur**
+- Générer un **arbre syntaxique** exporté en PNG via Graphviz
+
+La partie linguistique ajoute l'analyse d'une **mini-grammaire du français** avec une génération de texte en **mode normal** ou **mode Yoda**.
+
+---
+
+## Fonctionnalités
+
+- Construction des automates LR (LR(0), LR(1), LALR)
+- Génération des tables **ACTION** et **GOTO**
+- Simulation du parsing étape par étape
+- Détection et signalement des conflits
+- Génération d'**arbres syntaxiques** (Graphviz, format PNG)
+- Analyse d'une **mini-grammaire du français**
+- Traduction en **style maître Yoda** via fonctions sémantiques
+- Menu interactif principal (`main.py`)
+- Tests unitaires par parseur et par grammaire
+
+---
+
+## Structure du projet
+```text
 lr-parser-project/
-│
-├── README.md
-├── main.py
-├── requirements.txt
+│   main.py                        # Point d'entrée principal
+│   README.md
+│   .gitignore
 │
 ├── config/
-│   ├── __init__.py
-│   ├── grammar_examples.py
-│   └── grammar_french.py
+│   │   grammar_examples.py        # Grammaires d'exemple (LR(0), SLR, CLR, LALR)
+│   │   grammar_french.py          # Mini-grammaire française
+│   │   __init__.py
 │
 ├── core/
-│   ├── __init__.py
-│   ├── grammar.py
-│   ├── parse_tree.py
-│   └── utils.py
+│   │   parse_tree.py              # Structure des arbres syntaxiques + export DOT
+│   │   utils.py                   # Fonctions utilitaires générales
+│   │   __init__.py
 │
 ├── docs/
-│   ├── french_grammar.md
-│   └── notes.md
+│       french_grammar.md          # Documentation de la grammaire française
 │
 ├── first_follow/
-│   ├── __init__.py
-│   ├── first.py
-│   └── follow.py
+│   │   first.py                   # Calcul des ensembles FIRST
+│   │   follow.py                  # Calcul des ensembles FOLLOW
+│   │   __init__.py
 │
 ├── outputs/
-│   └── trees/
+│   └── trees/                     # Arbres syntaxiques générés (.png)
+│           parse_tree_french_clr.png
+│           parse_tree_french_clr_yoda.png
+│           parse_tree_french_lalr.png
+│           parse_tree_french_lalr_user.png
+│           parse_tree_french_lalr_yoda.png
 │
 ├── parsers/
-│   ├── __init__.py
-│   ├── common/
-│   │   ├── __init__.py
-│   │   ├── automaton_base.py
-│   │   ├── closure_base.py
-│   │   ├── goto_base.py
-│   │   ├── helpers.py
-│   │   ├── item_base.py
-│   │   ├── parser_base.py
-│   │   └── state_base.py
+│   │   __init__.py
 │   │
-│   ├── clr/
-│   │   ├── __init__.py
-│   │   ├── automaton.py
-│   │   ├── closure.py
-│   │   ├── clr_example.md
-│   │   ├── goto.py
-│   │   ├── items.py
-│   │   ├── parser.py
-│   │   └── table.py
+│   ├── common/                    # Éléments partagés entre parseurs
+│   │   │   helpers.py
+│   │   │   item_base.py
+│   │   │   parser_base.py
+│   │   │   __init__.py
 │   │
-│   ├── lalr/
-│   │   ├── __init__.py
-│   │   ├── automaton.py
-│   │   ├── lalr_example.md
-│   │   ├── merge_states.py
-│   │   ├── parser.py
-│   │   └── table.py
+│   ├── lr0/                       # Parseur LR(0)
+│   │   │   closure.py
+│   │   │   goto.py
+│   │   │   automaton.py
+│   │   │   table.py
+│   │   │   parser.py
+│   │   │   lr0_example.md
+│   │   │   __init__.py
 │   │
-│   ├── lr0/
-│   │   ├── __init__.py
-│   │   ├── automaton.py
-│   │   ├── closure.py
-│   │   ├── goto.py
-│   │   ├── items.py
-│   │   ├── lr0_example.md
-│   │   ├── parser.py
-│   │   └── table.py
+│   ├── slr/                       # Parseur SLR
+│   │   │   table.py
+│   │   │   parser.py
+│   │   │   slr_example.md
+│   │   │   __init__.py
 │   │
-│   └── slr/
-│       ├── __init__.py
-│       ├── parser.py
-│       ├── slr_example.md
-│       └── table.py
+│   ├── clr/                       # Parseur CLR (LR(1))
+│   │   │   items.py
+│   │   │   closure.py
+│   │   │   goto.py
+│   │   │   automaton.py
+│   │   │   table.py
+│   │   │   parser.py
+│   │   │   clr_example.md
+│   │   │   __init__.py
+│   │
+│   └── lalr/                      # Parseur LALR
+│       │   merge_states.py
+│       │   automaton.py
+│       │   table.py
+│       │   parser.py
+│       │   lalr_example.md
+│       │   __init__.py
 │
 └── tests/
-    ├── __init__.py
-    ├── test_clr.py
-    ├── test_french_clr.py
-    ├── test_french_lalr.py
-    ├── test_lalr.py
-    ├── test_lr0.py
-    └── test_slr.py
-
+    │   test_lr0.py
+    │   test_slr.py
+    │   test_clr.py
+    │   test_lalr.py
+    │   test_french_clr.py
+    │   test_french_clr_yoda.py
+    │   test_french_lalr.py
+    │   test_french_lalr_yoda.py
+    │   user_test_french_clr.py    # Version interactive (saisie utilisateur)
+    │   user_test_french_lalr.py   # Version interactive (saisie utilisateur)
+    │   __init__.py
 ```
 
-## 📄 Fichiers racine
+---
 
-- `main.py`  
-  👉 Point d'entrée principal du projet. Lance les parsers et exécute les tests.
+## Description des modules
 
-- `requirements.txt`  
-  👉 Liste des dépendances Python nécessaires pour le projet.
+### `config/`
+
+| Fichier | Rôle |
+|---------|------|
+| `grammar_examples.py` | Grammaires théoriques pour tester les 4 parseurs |
+| `grammar_french.py` | Mini-grammaire française avec fonctions sémantiques |
+
+### `core/`
+
+| Fichier | Rôle |
+|---------|------|
+| `parse_tree.py` | Définition des nœuds d'arbre et export Graphviz DOT |
+| `utils.py` | Fonctions utilitaires partagées |
+
+### `first_follow/`
+
+Calcul des ensembles **FIRST** et **FOLLOW**, utilisés notamment pour la construction de la table SLR.
+
+### `parsers/`
+
+Chaque sous-dossier correspond à un parseur et suit la même organisation :
+
+| Fichier | Rôle |
+|---------|------|
+| `closure.py` | Calcul de la fermeture (LR(0) ou LR(1)) |
+| `goto.py` | Fonction de transition GOTO |
+| `automaton.py` | Construction de l'automate |
+| `table.py` | Génération des tables ACTION et GOTO |
+| `parser.py` | Simulation du parsing + arbre syntaxique |
+| `*_example.md` | Documentation et exemple pour ce parseur |
+
+> **LALR uniquement :** `merge_states.py` fusionne les états CLR partageant le même noyau LR(0).
 
 ---
 
-## 📂 Description des dossiers et fichiers
+## Mini-grammaire française
 
-### 🔹 `config/`
-Contient les **grammaires de test** utilisées pour valider les différents parsers.
+Définie dans `config/grammar_french.py` et documentée dans `docs/french_grammar.md`.
 
-- `grammar_examples.py`  
-  👉 Définit plusieurs grammaires (axiome, règles, mot à parser) pour tester les implémentations.
+### Règles principales
+```text
+PHRASE     → SUJET VERBE COMPLEMENT
 
-- `grammar_french.py`  
-  👉 Définit des grammaires spécifiques à la langue française pour les tests.
+COMPLEMENT → GN
+COMPLEMENT → que PHRASE
 
----
+SUJET      → GN
 
-### 🔹 `core/`
-Contient les **structures de base indépendantes des algorithmes LR**.
+GN         → NOMP
+GN         → ARTICLE NOMC
+```
 
-- `grammar.py`  
-  👉 Représentation d’une grammaire : axiome, non-terminaux, terminaux, règles.  
-  👉 Peut inclure des fonctions utiles (affichage, validation…).
+### Exemple de phrase acceptée
+```text
+robert pense que le chat mange la table
+```
 
-- `parse_tree.py`  
-  👉 Représentation et manipulation des arbres de parsing générés par les parsers.
+Tokens : `["robert", "pense", "que", "le", "chat", "mange", "la", "table"]`
 
-- `utils.py`  
-  👉 Fonctions utilitaires :
-  - affichage des règles
-  - debug
-  - suppression des doublons
-  - helpers généraux
+### Éléments reconnus
 
----
-
-### 🔹 `first_follow/`
-Implémente les fonctions fondamentales utilisées dans certains parsers.
-
-- `first.py`  
-  👉 Calcul des ensembles **FIRST**
-
-- `follow.py`  
-  👉 Calcul des ensembles **FOLLOW**
+| Catégorie | Exemples |
+|-----------|----------|
+| Noms propres | `robert`, `alice`, `marie`, `jean`, `karim`, ... |
+| Articles | `le`, `la`, `un`, `une`, `mon`, `sa`, ... |
+| Noms communs | `chat`, `livre`, `table`, `voiture`, `film`, ... |
+| Verbes | `pense`, `mange`, `aime`, `observe`, `cherche`, ... |
 
 ---
 
-### 🔹 `outputs/`
-Contient les **sorties générées** par les parsers.
+## Mode Yoda
 
-- `trees/`  
-  👉 Dossier pour stocker les représentations des arbres de parsing.
+Les parseurs CLR et LALR supportent deux modes de génération via un dictionnaire de **fonctions sémantiques** associées aux règles.
 
----
+| Mode | Ordre de génération |
+|------|---------------------|
+| Normal | `SUJET VERBE COMPLEMENT` |
+| Yoda | `COMPLEMENT SUJET VERBE` |
 
-### 🔹 `parsers/`
-Contient toutes les implémentations des algorithmes de parsing.
+**Exemple :**
+```text
+# Phrase source
+robert pense que le chat mange la table
 
-- `__init__.py`  
-  👉 Fichier d'initialisation du package parsers.
+# Mode normal
+robert pense que le chat mange la table
 
----
+# Mode Yoda
+que la table le chat mange robert pense
+```
 
-## 📁 `parsers/common/`
-
-Code **partagé entre tous les parsers** pour éviter la duplication.
-
-- `item_base.py`  
-  👉 Définition d’un item LR générique  
-  Exemple : `A → α • β`
-
-- `state_base.py`  
-  👉 Représentation d’un état = ensemble d’items  
-  👉 gestion des comparaisons d’états
-
-- `closure_base.py`  
-  👉 Logique générique de la fonction **closure**  
-  👉 peut être adaptée pour LR(0) et LR(1)
-
-- `goto_base.py`  
-  👉 Implémentation de la fonction **GOTO**  
-  👉 transition entre états
-
-- `automaton_base.py`  
-  👉 Structure de l’automate :
-  - liste des états
-  - transitions
-  - état initial
-
-- `helpers.py`  
-  👉 Fonctions d'aide communes utilisées par tous les parsers.
-
-- `parser_base.py`  
-  👉 Classe de base pour les parsers, définissant l'interface commune.
+> L'arbre syntaxique généré est identique dans les deux modes. Seules les **actions sémantiques** lors des réductions diffèrent.
 
 ---
 
-## 📁 `parsers/lr0/`
+## Exécution
 
-Implémentation complète du parsing **LR(0)** (base du projet).
+### Lancement du menu principal
+```bash
+python main.py
+```
 
-- `items.py`  
-  👉 Gestion des items LR(0)
+Le menu propose de choisir le parseur et la grammaire :
+```
+[1] LR(0)
+[2] SLR
+[3] CLR
+[4] LALR
+[5] Français + LALR (mode normal)
+[6] Français + LALR (mode Yoda)
+[7] Français + CLR  (mode normal)
+[8] Français + CLR  (mode Yoda)
+```
 
-- `closure.py`  
-  👉 Implémentation spécifique de **closure LR(0)**
+### Exécution des tests unitaires
+```bash
+# Parseurs théoriques
+python -m tests.test_lr0
+python -m tests.test_slr
+python -m tests.test_clr
+python -m tests.test_lalr
 
-- `goto.py`  
-  👉 Implémentation de **GOTO LR(0)**
+# Grammaire française
+python -m tests.test_french_lalr
+python -m tests.test_french_lalr_yoda
+python -m tests.test_french_clr
+python -m tests.test_french_clr_yoda
 
-- `automaton.py`  
-  👉 Construction de l’automate LR(0)
+# Versions interactives (saisie libre)
+python -m tests.user_test_french_lalr
+python -m tests.user_test_french_clr
+```
 
-- `table.py`  
-  👉 Construction de la table :
-  - ACTION
-  - GOTO
+### Prérequis
+```bash
+pip install graphviz
+```
 
-- `parser.py`  
-  👉 Simulation du parsing LR(0) :
-  - pile
-  - shift / reduce
-  - accept / erreur
-
-- `lr0_example.md`  
-  👉 Exemples et documentation spécifiques au parsing LR(0)
-
----
-
-## 📁 `parsers/slr/`
-
-Extension de LR(0) utilisant les ensembles **FOLLOW**.
-
-- `table.py`  
-  👉 Construction de la table SLR :
-  - résout certains conflits LR(0)
-  - utilise FOLLOW
-
-- `parser.py`  
-  👉 Parsing SLR basé sur la table
-
-- `slr_example.md`  
-  👉 Exemples et documentation spécifiques au parsing SLR
+> Graphviz doit également être installé sur le système : [graphviz.org/download](https://graphviz.org/download/)
 
 ---
 
-## 📁 `parsers/clr/` (LR(1))
+## Arbres syntaxiques
 
-Implémentation du parsing **LR(1)** avec lookahead.
+Les arbres sont générés au format **DOT** puis convertis en **PNG** et stockés dans :
+```text
+outputs/trees/
+```
 
-- `items.py`  
-  👉 Items LR(1) :  
-  `A → α • β , a`
-
-- `closure.py`  
-  👉 Closure avec propagation des lookahead
-
-- `goto.py`  
-  👉 GOTO avec lookahead
-
-- `automaton.py`  
-  👉 Automate LR(1)
-
-- `table.py`  
-  👉 Table LR(1)
-
-- `parser.py`  
-  👉 Parsing LR(1)
-
-- `clr_example.md`  
-  👉 Exemples et documentation spécifiques au parsing CLR (LR(1))
+Exemple de sortie pour `robert pense que le chat mange la table` :
+```text
+outputs/trees/parse_tree_french_clr.png
+outputs/trees/parse_tree_french_clr_yoda.png
+outputs/trees/parse_tree_french_lalr.png
+outputs/trees/parse_tree_french_lalr_yoda.png
+```
 
 ---
 
-## 📁 `parsers/lalr/`
+## Auteur
 
-Optimisation de LR(1) (réduction du nombre d’états).
-
-- `merge_states.py`  
-  👉 Fusion des états ayant le même noyau LR(0)
-
-- `automaton.py`  
-  👉 Construction de l'automate pour le parsing LALR.
-
-- `table.py`  
-  👉 Construction de la table LALR
-
-- `parser.py`  
-  👉 Parsing LALR
-
-- `lalr_example.md`  
-  👉 Exemples et documentation spécifiques au parsing LALR
-
----
-
-### 🔹 `tests/`
-
-Contient les **tests unitaires** pour chaque parser.
-
-- `test_lr0.py`  
-  👉 Test du parsing LR(0)
-  > python -m tests.test_lr0
-
-- `test_slr.py`  
-  👉 Test du parsing SLR
-  > python -m tests.slr
-
-- `test_clr.py`  
-  👉 Test du parsing LR(1)
-  > python -m tests.test_clr
-
-- `test_lalr.py`  
-  👉 Test du parsing LALR
-  > python -m tests.test_lalr
-
-- `test_french_clr.py`  
-  👉 Tests unitaires pour le parser CLR avec des grammaires françaises.
-  > python -m tests.test_french_clr
-
-- `test_french_lalr.py`  
-  👉 Tests unitaires pour le parser LALR avec des grammaires françaises.
-  > python -m tests.test_french_lalr
-
----
-
-### 🔹 `docs/`
-
-Documentation interne du projet.
-
-- `notes.md`  
-  👉 Notes personnelles
-
-- `french_grammar.md`  
-  👉 Documentation sur les grammaires françaises utilisées dans le projet.
-
----
-
-## 🚀 Objectif final
-
-Créer un parser complet capable d’analyser des expressions selon une grammaire donnée.
+# Ghiles DJENAND

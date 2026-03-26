@@ -1,6 +1,6 @@
 """
 La fonction GOTO permet de calculer la transition entre deux états
-de l’automate LR(0) en fonction d’un symbole donné.
+de l'automate LR(0) en fonction d'un symbole donné.
 
 Elle est définie comme suit :
     GOTO(I, X) = closure({ A → α X • β | A → α • X β ∈ I })
@@ -8,7 +8,7 @@ Elle est définie comme suit :
 Autrement dit :
 ---------------
 1. On sélectionne tous les items où le point est suivi du symbole X
-2. On avance le point (•) d’une position
+2. On avance le point (•) d'une position
 3. On applique la fermeture (closure) sur le nouvel ensemble
 """
 
@@ -19,7 +19,7 @@ def goto(items, symbol, rules, nterm):
     Paramètres :
     ------------
     items : set
-        Ensemble d’items représentant un état
+        Ensemble d'items représentant un état
 
     symbol : str
         Symbole (terminal ou non-terminal) utilisé pour la transition
@@ -34,7 +34,7 @@ def goto(items, symbol, rules, nterm):
     Retour :
     --------
     set
-        Nouvel ensemble d’items après application de GOTO et closure
+        Nouvel ensemble d'items après application de GOTO et closure
 
     Principe :
     ----------

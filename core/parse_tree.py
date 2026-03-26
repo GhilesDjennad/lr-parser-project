@@ -3,19 +3,13 @@ Parse tree (arbre syntaxique) + export Graphviz DOT.
 
 But :
 - Construire un arbre pendant le parsing LR (shift/reduce).
-- Exporter un DOT Graphviz pour générer une image (png/pdf/svg).
+- Exporter un DOT Graphviz pour générer une image (png).
 
 Principe :
 - Chaque token SHIFT devient une feuille.
 - Chaque REDUCE A -> X1 X2 ... Xk crée un noeud A avec k enfants
   (les sous-arbres correspondants).
 - ACCEPT : le sommet de la pile de noeuds = racine de l'arbre.
-
-Graphviz :
-- La méthode to_dot() produit un texte DOT.
-- Ensuite tu peux faire :
-    from graphviz import Source
-    Source(dot).render("tree", format="png")
 """
 
 from __future__ import annotations

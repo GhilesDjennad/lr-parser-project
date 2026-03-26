@@ -352,35 +352,3 @@ En SLR(1), l'état contenant `[R → L •]` et `[S → L • = R]` crée un **c
 En CLR(1), l'item complet serait `[R → L •, $]` (lookahead `$` seulement, car R n'apparaît qu'en fin de dérivation ici). Le symbole `=` n'est **pas** dans le lookahead de cet item, donc il n'y a pas de réduction sur `=` → **le conflit disparaît**.
 
 > C'est la précision du lookahead local (par item, par état) qui donne à CLR(1) sa supériorité sur SLR(1).
-
----
-
-## 10. Comparaison complète LR(0) / SLR(1) / CLR(1) / LALR(1)
-
-| Critère                  | LR(0)                  | SLR(1)                    | CLR(1)                         | LALR(1)                        |
-|:-------------------------|:----------------------:|:-------------------------:|:------------------------------:|:------------------------------:|
-| **Automate utilisé**     | LR(0)                  | LR(0)                     | LR(1) canonique                | LR(1) fusionné                 |
-| **Lookahead**            | Aucun                  | FOLLOW(A) global           | Lookahead local par item       | Lookahead local (fusionné)     |
-| **Critère de réduction** | Tous les terminaux     | `a ∈ FOLLOW(A)`           | `a` = lookahead de l'item      | `a` = lookahead fusionné       |
-| **Nombre d'états**       | Minimal                | Minimal                   | Maximal (peut être très grand) | Même qu'LR(0)/SLR              |
-| **Puissance**            | La plus faible         | Intermédiaire              | La plus forte                  | Quasi équivalente à CLR(1)     |
-| **Conflits résolus**     | Peu                    | Plus que LR(0)             | Maximum                        | Presque autant que CLR(1)      |
-| **Utilisé en pratique**  | Rarement               | Rarement                  | Rarement (trop d'états)        | **Oui** — yacc, bison, menhir  |
-
-> **Pourquoi LALR(1) plutôt que CLR(1) en pratique ?** CLR(1) génère un automate avec potentiellement des milliers d'états pour des grammaires réelles. LALR(1) fusionne les états LR(1) qui ont le même noyau LR(0), produisant un automate compact avec les mêmes performances sur la quasi-totalité des grammaires de langages de programmation.
-
----
-
-## 11. Conclusion et points à retenir
-
-| Concept              | Rôle dans CLR(1)                                                                              |
-|:---------------------|:----------------------------------------------------------------------------------------------|
-| **Item LR(1)**       | Couple `[A → α • β, a]` — intègre le lookahead directement dans l'item                       |
-| **closure LR(1)**    | Propage les lookaheads via FIRST(β a) lors de l'ajout de nouveaux items                      |
-| **goto LR(1)**       | Avance le point sur un symbole, préserve les lookaheads                                       |
-| **FIRST**            | Utilisé pour calculer les lookaheads dans closure                                             |
-| **FOLLOW**           | Non utilisé directement dans la table CLR — remplacé par les lookaheads locaux               |
-| **shift**            | Lire le prochain token et empiler le nouvel état                                              |
-| **reduce**           | Dépiler `|rhs|` états, transiter via GOTO — déclenché **uniquement** sur le lookahead `a`    |
-| **Avantage sur SLR** | Lookahead précis par item → moins de conflits, grammaires plus riches acceptées              |
-| **Limite de CLR**    | Nombre d'états potentiellement très élevé → en pratique on préfère LALR(1)                  |

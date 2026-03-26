@@ -1,5 +1,5 @@
 """
-La fonction closure permet d’étendre un ensemble d’items
+La fonction closure permet d'étendre un ensemble d'items
 en ajoutant toutes les productions nécessaires lorsque
 le point (•) est placé devant un non-terminal.
 
@@ -15,20 +15,20 @@ où B est un non-terminal, alors on doit ajouter tous les items :
 
 pour chaque règle de production de B.
 
-Ce processus est appliqué de manière récursive jusqu’à
-ce qu’aucun nouvel item ne puisse être ajouté.
+Ce processus est appliqué de manière récursive jusqu'à
+ce qu'aucun nouvel item ne puisse être ajouté.
 
 """
 from parsers.common.item_base import Item
 
 def closure(items, rules, nterm):
     """
-    Calcule la fermeture (closure) d’un ensemble d’items LR(0).
+    Calcule la fermeture (closure) d'un ensemble d'items LR(0).
 
     Paramètres :
     ------------
     items : iterable
-        Ensemble initial d’items (set ou liste)
+        Ensemble initial d'items (set ou liste)
 
     rules : list
         Liste des règles de production :
@@ -40,7 +40,7 @@ def closure(items, rules, nterm):
     Retour :
     --------
     set
-        Ensemble d’items après fermeture
+        Ensemble d'items après fermeture
     """
 
     # Initialiser la fermeture avec les items donnés
