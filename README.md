@@ -12,6 +12,7 @@
 - [Description des modules](#description-des-modules)
 - [Mini-grammaire française](#mini-grammaire-française)
 - [Mode Yoda](#mode-yoda)
+- [Comparaison des parseurs](#comparaison-des-parseurs)
 - [Exécution](#exécution)
 - [Arbres syntaxiques](#arbres-syntaxiques)
 - [Auteur](#auteur)
@@ -49,7 +50,7 @@ La partie linguistique ajoute l'analyse d'une **mini-grammaire du français** av
 - Analyse d'une **mini-grammaire du français**
 - Traduction en **style maître Yoda** via fonctions sémantiques
 - Menu interactif principal (`main.py`)
-- Tests unitaires par parseur et par grammaire
+- Scripts de test par parseur et par grammaire
 
 ---
 
@@ -70,16 +71,13 @@ lr-parser-project/
 │   │   utils.py                   # Fonctions utilitaires générales
 │   │   __init__.py
 │
-├── docs/
-│       french_grammar.md          # Documentation de la grammaire française
-│
 ├── first_follow/
 │   │   first.py                   # Calcul des ensembles FIRST
 │   │   follow.py                  # Calcul des ensembles FOLLOW
 │   │   __init__.py
 │
 ├── outputs/
-│   └── trees/                     # Arbres syntaxiques générés (.png)
+│   └── trees/                     # Arbres syntaxiques générés (.png), créés à l'exécution et ignorés par git
 │           parse_tree_french_clr.png
 │           parse_tree_french_clr_yoda.png
 │           parse_tree_french_lalr.png
@@ -183,7 +181,7 @@ Chaque sous-dossier correspond à un parseur et suit la même organisation :
 
 ## Mini-grammaire française
 
-Définie dans `config/grammar_french.py` et documentée dans `docs/french_grammar.md`.
+Définie dans `config/grammar_french.py`.
 
 ### Règles principales
 ```text
@@ -241,6 +239,35 @@ que la table le chat mange robert pense
 
 ---
 
+## Comparaison des parseurs
+
+### Quel parseur accepte quelle grammaire ?
+
+Les grammaires de `config/grammar_examples.py` sont choisies pour qu'à chaque niveau, une grammaire échoue avec un parseur et passe avec le suivant :
+
+| Grammaire | LR(0) | SLR | LALR | CLR |
+|-----------|-------|-----|------|-----|
+| `grammar_lr0_ok` : `S → a S \| b` | ✅ | ✅ | ✅ | ✅ |
+| `grammar_slr_ok_not_lr0` : expressions arithmétiques | ❌ 2 conflits shift/reduce | ✅ | ✅ | ✅ |
+| `grammar_lalr_ok_not_slr` : affectations `L = R` | ❌ 1 conflit shift/reduce | ❌ 1 conflit shift/reduce | ✅ | ✅ |
+| `grammar_clr_ok_not_lalr` | ❌ 6 conflits reduce/reduce | ❌ 2 conflits reduce/reduce | ❌ 2 conflits reduce/reduce | ✅ |
+| `french_compound2` : mini-grammaire du français | ✅ | ✅ | ✅ | ✅ |
+
+On retrouve la hiérarchie **LR(0) ⊂ SLR ⊂ LALR ⊂ CLR**.
+
+### Taille des automates
+
+| Grammaire | LR(0) et SLR | CLR (LR(1)) | LALR |
+|-----------|--------------|-------------|------|
+| Expressions arithmétiques | 12 états | 22 états | 12 états |
+| Affectations `L = R` | 10 états | 14 états | 10 états |
+| `grammar_clr_ok_not_lalr` | 13 états | 14 états | 13 états |
+| Mini-grammaire du français | 67 états | 100 états | 67 états |
+
+LALR garde le nombre d'états de l'automate LR(0), tout en conservant les symboles de prévision de CLR. Sur la grammaire du français, il obtient une table sans conflit avec 67 états au lieu de 100.
+
+---
+
 ## Exécution
 
 ### Lancement du menu principal
@@ -248,19 +275,23 @@ que la table le chat mange robert pense
 python main.py
 ```
 
-Le menu propose de choisir le parseur et la grammaire :
-```
-[1] LR(0)
-[2] SLR
-[3] CLR
-[4] LALR
-[5] Français + LALR (mode normal)
-[6] Français + LALR (mode Yoda)
-[7] Français + CLR  (mode normal)
-[8] Français + CLR  (mode Yoda)
+Le menu principal :
+```text
+1. Test LR(0)
+2. Test SLR
+3. Test LALR
+4. Test CLR
+5. Français avec LALR
+6. Français avec CLR
+0. Quitter
 ```
 
-### Exécution des tests unitaires
+- **Options 1 à 4** : chacune construit l'automate et la table du parseur, puis affiche les conflits ou la trace du parsing. Les options 1 à 3 utilisent une grammaire qui provoque un conflit pour ce parseur, pour montrer sa limite. L'option 4 montre que CLR accepte la grammaire qui fait échouer LALR.
+- **Options 5 et 6** : le programme demande ensuite le mode (français normal ou maître Yoda), le mode debug (trace des actions shift et reduce), puis la phrase à analyser (laisser vide pour la phrase par défaut). Il propose enfin de générer l'image de l'arbre.
+
+### Scripts de test
+
+Chaque script construit l'automate et la table, affiche les conflits éventuels et la trace du parsing, et génère l'arbre pour la grammaire française.
 ```bash
 # Parseurs théoriques
 python -m tests.test_lr0
@@ -280,6 +311,10 @@ python -m tests.user_test_french_clr
 ```
 
 ### Prérequis
+
+- Python 3.9 ou plus
+- Le paquet Python `graphviz` :
+
 ```bash
 pip install graphviz
 ```
@@ -307,4 +342,4 @@ outputs/trees/parse_tree_french_lalr_yoda.png
 
 ## Auteur
 
-# Ghiles DJENAND
+**Ghiles Djennad**
